@@ -1,13 +1,13 @@
-from utils.sharktrack_annotations import (
+from sharkeye.sharktrack_edited.utils.sharktrack_annotations import (
     save_analyst_output,
     save_peek_output,
     extract_sightings,
     resume_previous_run,
 )
-from utils.path_resolver import generate_output_path, convert_to_abs_path, sort_files
-from utils.time_processor import ms_to_string
-from utils.video_iterators import stride_iterator, keyframe_iterator
-from utils.reformat_gopro import valid_video
+from sharkeye.sharktrack_edited.utils.path_resolver import generate_output_path, convert_to_abs_path, sort_files
+from sharkeye.sharktrack_edited.utils.time_processor import ms_to_string
+from sharkeye.sharktrack_edited.utils.video_iterators import stride_iterator, keyframe_iterator
+from sharkeye.sharktrack_edited.utils.reformat_gopro import valid_video
 from ultralytics import YOLO
 from tqdm import tqdm
 import pandas as pd
@@ -18,6 +18,7 @@ import torch
 import cv2
 import os
 from pathlib import Path
+from sharkeye.config import Config
 
 class Model:
     IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")
@@ -33,7 +34,7 @@ class Model:
         self.species_classifier = None
         self.output_path = output_path
 
-        self.model_path = "models/sharktrack.pt"
+        self.model_path = Config.PROJECT_DIR / 'src' / 'sharkeye' / 'sharktrack_edited' / 'models' / 'sharktrack.pt'
 
         self.model_args = {
             "conf": kwargs["conf"],
@@ -47,14 +48,6 @@ class Model:
         }
 
         if kwargs["peek"]:
-            print(
-                "NOTE: You are using the model 'peek' mode. Please be aware of the following:"
-            )
-            print("  ✅ Runs significantly faster")
-            print(
-                "  ⛔️ You won't be able to compute MaxN, but only find interesting frames"
-            )
-            print("  💡 You can safely ignore the ffmpeg warnings below")
             print("-" * 20)
             print("")
             self.inference_type = self.keyframe_detection
@@ -377,7 +370,7 @@ class Model:
 )
 def main(**kwargs):
     input_path = os.path.normpath(kwargs["input"])
-
+    print('input', input_path)
     base_path = Path('/home/sam_barnett/Documents/group_projects/sharkeye/src')
     input_path = base_path / input_path
 

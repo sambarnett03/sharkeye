@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sharkeye"
+version = "0.1"
+description = "Code for shark classification"
+dependencies = [
+  "matplotlib",
+  "numpy",
+  "ultralytics",
+  "torch",
+  "torchvision",
+  "scipy",
+  "opencv-python",
+  "pillow",
+  "pathlib"
+]
+
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+zip-safe = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
