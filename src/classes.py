@@ -6,7 +6,7 @@ import subprocess
 import glob
 import shutil
 import csv
-
+from pathlib import Path
 
 class Dataset():
     def __init__(self, species_names: list = []):
@@ -38,13 +38,6 @@ class Dataset():
                 self.make_file_structure(species)
 
 
-                
-
-            
-        
-        
-
-    
     def make_file_structure(self, species_to_make:list = []):
         if species_to_make == []:
             species_to_make = self.species_names
@@ -68,9 +61,6 @@ class Dataset():
             except FileExistsError:
                 print(f'Skipping videos/{species} because the folder already exists.')
 
-
-
-
     
     def extract_frames_from_videos(self, video_path=None, save_folder=None):
         """
@@ -82,70 +72,52 @@ class Dataset():
         If video_path is empty, the frames will extracted from all videos in the video folder
         """
 
-        # Check input is correct type
-        if not isinstance(video_path, str) and video_path is not None:
-            raise TypeError('Video path must be a string or empty')
-        
+        # Check filepath exists if correct string given
+        if isinstance(video_path, str):
+            if not os.path.isfile(video_path):
+                raise TypeError('Video path must be a string or empty')
+            
+        # Check save_folder is same length as video_path:
+        if not isinstance(type(video_path), type(save_folder)) and (video_path is not None) and (save_folder is not None):
+            raise TypeError('save_folder and video_path must be same type i.e both strings or both lists')
+        if isinstance(video_path, list) and isinstance(save_path, list):
+            if len(video_path) != len(save_path):
+                raise ValueError('video_path and save_path must be of the same length')
 
         # If single file specified, insist on save_folder being given
-        if os.path.isfile(video_path) and save_folder is None:
+        if video_path is not None and os.path.isfile(video_path) and save_folder is None:
             raise ValueError('If specifying a single file, the save folder must' \
             'be specificed, e.g "images/uncropped/whitetip_reef"')
-        
-        # If single file specified, make sure save_folder exists
-        if os.path.isfile(video_path) and not os.path.exists(save_folder):
-            raise ValueError('The specified video_path or save_path does not exist')
-        
 
+        # If save_folder specified, ensure it exists
+        if save_folder is not None and not os.path.isdir(save_folder):
+                raise ValueError('The specified video_path or save_path does not exist')
+
+        # If single directory given, put in array to maintain typing
+        if isinstance(video_path, str) and os.path.isdir(video_path):
+            video_path = [video_path]
+
+        # If video_paths not given, set video_path from species names
+        if video_path is None:
+            video_path = [f'/home/sam_barnett/Documents/group_projects/sharkeye/src/videos/{species}' for species in self.species_names]
 
         # Case 1: single file
-        if os.path.isfile(video_path):
+        if isinstance(video_path, str):
             self._video_to_images(video_path, save_folder)
 
-
         # Case 2: folder
-        elif os.path.isdir(video_path):
-            if save_folder is None:
-                save_folder = video_path.split('/')[-1]
-                save_path = f'images/uncropped/{save_folder}'
+        elif isinstance(video_path, list):
+            for i, path in enumerate(video_path):
+                if save_folder is None:
+                    save_path = f'/home/sam_barnett/Documents/group_projects/sharkeye/src/images/uncropped/{path.split('/')[-1]}'
+                    print(save_path)
+                    if not os.path.exists(save_path):
+                        raise ValueError('The save_path failed to be automatically generated. Try inputting' \
+                        'the save_folder as an argument instead')
 
-                if not os.path.exists(save_path):
-                    raise ValueError('The save_path failed to be automatically generated. Try inputting' \
-                    'the save_folder as an argument instead')
-
-            files = os.listdir(video_path)
-
-            for file in files:
-                self._video_to_images(f'{video_path}/{file}', save_path)
-
-
-
-        # Case 3: where all species' videos are to be extracted
-        elif video_path is None:
-            folders = os.listdir('videos/')
-            save_folders = [f'images/uncropped/{folder}' for folder in folders]
-            print('save folders', save_folders)
-
-            if folders != self.species_names:
-                raise ValueError('An species has been added or removed from /videos that does' \
-                'not have a corresponding folder in the images/. Create a corresponding ' \
-                'folder in /images or remove the species from /videos')
-            
-            else:
-                # Get paths to each species folder
-                paths_to_folders = [f'videos/{folder}' for folder in folders]
-
-                # Get path to each file in each species folder
-                for i, path in enumerate(paths_to_folders):
-                    files = os.listdir(path)
-
-                    # Extract frames from each file
-                    for file in files:
-                        self._video_to_images(f'{path}/{file}', save_folders[i])
-                    
-
-        else:
-            raise ValueError('video_path not recognised')
+                files = os.listdir(path)
+                for file in files:
+                    self._video_to_images(f'{path}/{file}', save_path)
         
         return
     
@@ -166,22 +138,25 @@ class Dataset():
                 raise TypeError('path_to_folders must be a folder path or a list of folder paths')
         
 
+        # If path_to_folders not given, populate input paths automatically
+        if path_to_folders == []:
+            path_to_folders = [f'images/uncropped/{species}' for species in self.species_names]
+
         # Case 1: list of folders is given
-        if path_to_folders != []:
+        elif path_to_folders != []:
             for folder in path_to_folders:
-                if os.path.isdir(folder):
-                    raise ValueError(f'No folder found for path {folder}')
+                if not os.path.isdir(folder):
+                    input_path = f'images/uncropped/{folder}'
+                    if not os.path.isdir(folder):
+                        raise ValueError('The file path specified did not exist. A '
+                                        'path was attempted to be made automatically '
+                                        'but failed. Try inputting the full path. '
+                                        f'Generated path: {input_path}')   
+            
                 self._remove_duplicates_from_folder(folder)
                 print(f'Removed duplicates from {folder}')
                 self.recount_image_names(folder)
 
-        # Case 2: path_to_folders not given
-        elif path_to_folders == []:
-            for species in self.species_names:
-                folder = f'images/uncropped/{species}'
-                self._remove_duplicates_from_folder(folder)
-                print(f'Removed duplicates from {folder}')
-                self.recount_image_names(folder)
 
         else:
             raise ValueError('path_to_folders must be folder path or a list of folder paths')
@@ -206,11 +181,9 @@ class Dataset():
         if not isinstance(path_to_folders, list):
             path_to_folders = [path_to_folders]
 
-    
         # If path_to_folders empty, set to be all species in species.name    
         if path_to_folders == []:
             path_to_folders = [f'images/uncropped/{species}' for species in self.species_names]
-
 
         # Iterate through input_paths, generate save_paths, and pass to sharktrack
         for input_path in path_to_folders:
@@ -234,20 +207,23 @@ class Dataset():
                 try: shutil.rmtree(f)
                 except NotADirectoryError: os.remove(f)
             
-            subprocess.run(["src/generate_bounding_boxes.sh", input_path, save_path])
+            print('save_path', save_path)
+            subprocess.run(["/home/sam_barnett/Documents/group_projects/sharkeye/src/generate_bounding_boxes.sh", input_path, save_path])
             
         return
-    
+
 
     
     def crop_images(self, path_to_folders:list = []):
+        """
+        Crops the images in the path_to_folders folders
+
+        If no argument is passed, all images in images/.species_names are cropped
+        """
         # Try to cast to list if single path given
         if not isinstance(path_to_folders, list):
-            if os.path.isdir(path_to_folders):
-                path_to_folders = [path_to_folders]
-            else:
-                raise TypeError('path_to_folders must be a folder path or a list of folder paths')
-            
+            path_to_folders = [path_to_folders]
+        
         # If path_to_folders empty, set to be all species in species.name    
         if path_to_folders == []:
             path_to_folders = [f'images/uncropped/{species}' for species in self.species_names]
@@ -256,12 +232,19 @@ class Dataset():
         # Iterate through input_paths, generate save_paths and csv_paths, and pass to sharktrack
         for input_path in path_to_folders:
             if not os.path.isdir(input_path):
-                raise ValueError(f'No folder found for path {input_path}')   
+                input_path = f'images/cropped/{input_path}'
+                if os.path.isdir(input_path):
+                    raise ValueError('The provided path was not a folder. A path was ' 
+                                     'automatically generated, but this too was not found: '
+                                     f'{input_path}. Check input_paths exist')   
     
             save_folder = input_path.split('/')[-1]
             save_path = f'images/cropped/{save_folder}'
 
-            csv_path = f'images/annotated/{save_folder}/annotations.csv'
+            csv_path = Path(f'images/annotated/{save_folder}/annotations.csv')
+            if not csv_path.exists():
+                print(f'no annotation file found for {save_folder}, skipping')
+                break
 
             if not os.path.exists(save_path):
                 os.makedirs(save_path)

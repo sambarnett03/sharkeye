@@ -17,14 +17,14 @@ import click
 import torch
 import cv2
 import os
-
+from pathlib import Path
 
 class Model:
     IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff")
 
     def __init__(self, input_path, output_path, **kwargs):
         self.input_path = input_path
-        print(self.input_path)
+        print('sharkeye',self.input_path)
         self.max_video_cnt = kwargs["limit"]
         self.stereo_prefix = kwargs["stereo_prefix"]
         # self.is_chapters = kwargs["chapters"]
@@ -377,13 +377,18 @@ class Model:
 )
 def main(**kwargs):
     input_path = os.path.normpath(kwargs["input"])
-    input_path = convert_to_abs_path(input_path)
+
+    base_path = Path('/home/sam_barnett/Documents/group_projects/sharkeye/src')
+    input_path = base_path / input_path
+
     output_path = generate_output_path(
         kwargs["output"],
         input_path,
         annotation_folder=None,
         resume=kwargs["resume"],
     )
+
+    output_path = base_path / output_path
     if output_path is None:
         return
     os.makedirs(output_path, exist_ok=True)

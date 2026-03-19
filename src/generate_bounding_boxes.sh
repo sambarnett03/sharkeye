@@ -9,9 +9,10 @@ fi
 
 
 # Activate venv and cd into correct folder
+cd ../
 source venv/bin/activate
 cd sharktrack-1.5-edited
 
 # Run sharktrack and save annotated images
-python app.py --input ../$1 --output ../$2 --limit 10000 --peek
+python app.py --input $1 --output $2 --limit 10000 --peek
 
