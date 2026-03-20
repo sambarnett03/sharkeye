@@ -8,8 +8,8 @@ import shutil
 import csv
 from pathlib import Path
 from icrawler.builtin import BingImageCrawler
-from sharkeye.config import Config
-from sharkeye.sharktrack_edited.app import main
+from sharkeye.data_assim.config import Config
+from sharkeye.data_assim.sharktrack_edited.app import main
 
 class Dataset():
     def __init__(self, species_names: list = []):
@@ -280,26 +280,26 @@ class Dataset():
             self._crop(input_path, save_path, csv_path)
 
 
-    def scrape_images(self, query_terms):
+    def scrape_images(self, query_terms, max_num=1000):
         for i, species in enumerate(self.species_names):
             bing = BingImageCrawler(storage={'root_dir': Config.PROJECT_DIR / 'images' / 'uncropped' / species})
 
             bing.crawl(keyword=f'{query_terms[i]} shark', 
                 file_idx_offset='auto',
-                max_num=1000)
+                max_num=max_num)
 
             bing.crawl(keyword=f'{query_terms[i]}+shark', 
                 file_idx_offset='auto',
-                max_num=1000)
+                max_num=max_num)
 
             bing.crawl(keyword=f'{query_terms[i]} shark swimming', 
                 file_idx_offset='auto',
-                max_num=1000)
+                max_num=max_num)
 
 
             bing.crawl(keyword=f'{query_terms[i]}+shark+swimming', 
                 file_idx_offset='auto',
-                max_num=1000)
+                max_num=max_num)
 
 
         self._change_image_names()

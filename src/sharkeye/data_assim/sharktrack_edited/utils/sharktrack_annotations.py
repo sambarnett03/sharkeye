@@ -4,11 +4,11 @@ import cv2
 import os
 from pathlib import Path
 sys.path.append("utils")
-from sharkeye.sharktrack_edited.utils.time_processor import string_to_ms
-from sharkeye.sharktrack_edited.utils.config import configs
-from sharkeye.sharktrack_edited.utils.image_processor import draw_bboxes, annotate_image, extract_frame_at_time
-from sharkeye.sharktrack_edited.utils.path_resolver import compute_frames_output_path, remove_input_prefix_from_video_path
-from sharkeye.sharktrack_edited.utils.species_classifier import SpeciesClassifier
+from sharkeye.data_assim.sharktrack_edited.utils.time_processor import string_to_ms
+from sharkeye.data_assim.sharktrack_edited.utils.config import configs
+from sharkeye.data_assim.sharktrack_edited.utils.image_processor import draw_bboxes, annotate_image, extract_frame_at_time
+from sharkeye.data_assim.sharktrack_edited.utils.path_resolver import compute_frames_output_path, remove_input_prefix_from_video_path
+from sharkeye.data_assim.sharktrack_edited.utils.species_classifier import SpeciesClassifier
 import time as t
 
 

@@ -1,4 +1,4 @@
-from sharkeye.classes import Dataset
+from sharkeye.data_assim.classes import Dataset
 
 ds = Dataset(["whitetip_reef", "grey_reef"])
 ds.make_file_structure()
