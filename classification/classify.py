@@ -117,7 +117,7 @@ if __name__ == "__main__":
     # Replace this with the path to a new image you want to test
     folder = sorted(glob.glob("/Users/gregorymunday/Documents/Oxford/ie_courses/Deep Learning/sharkeye/data/test_set/*.jpg"))
     labels_df = pd.read_csv("data/test_set_labels.csv")
-    labels_df["filename"] = labels_df.image_path.apply(lambda x: f"data/test_set/{x.split("/")[-1]}")
+    labels_df["filename"] = labels_df.image_path.apply(lambda x: f"data/test_set/{x.split('/')[-1]}")
     labels = labels_df.species.values
     files = labels_df.filename.values
 
